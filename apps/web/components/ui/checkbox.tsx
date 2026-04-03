@@ -9,11 +9,23 @@ import "./checkbox.css";
 
 type CheckedState = boolean | "indeterminate";
 
-export interface CheckboxProps
-  extends Omit<
-    React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>,
-    "checked" | "defaultChecked" | "indeterminate" | "onCheckedChange"
-  > {
+const getDataState = (state: {
+  checked: boolean;
+  indeterminate: boolean;
+}): "indeterminate" | "checked" | "unchecked" => {
+  if (state.indeterminate) {
+    return "indeterminate";
+  }
+  if (state.checked) {
+    return "checked";
+  }
+  return "unchecked";
+};
+
+export interface CheckboxProps extends Omit<
+  React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>,
+  "checked" | "defaultChecked" | "indeterminate" | "onCheckedChange"
+> {
   checked?: CheckedState;
   defaultChecked?: CheckedState;
   hasError?: boolean;
@@ -40,6 +52,21 @@ const Checkbox = React.forwardRef<
       indeterminate ??
       (checked === "indeterminate" || defaultChecked === "indeterminate");
 
+    const handleCheckedChange = React.useCallback(
+      (nextChecked: CheckedState) => {
+        onCheckedChange?.(nextChecked);
+      },
+      [onCheckedChange]
+    );
+
+    const renderCheckbox = React.useCallback(
+      (
+        renderProps: React.HTMLAttributes<HTMLSpanElement>,
+        state: { checked: boolean; indeterminate: boolean }
+      ) => <span {...renderProps} data-state={getDataState(state)} />,
+      []
+    );
+
     return (
       <CheckboxPrimitive.Root
         checked={checked === "indeterminate" ? false : checked}
@@ -52,20 +79,9 @@ const Checkbox = React.forwardRef<
           defaultChecked === "indeterminate" ? false : defaultChecked
         }
         indeterminate={resolvedIndeterminate}
-        onCheckedChange={(nextChecked) => onCheckedChange?.(nextChecked)}
+        onCheckedChange={handleCheckedChange}
         ref={ref}
-        render={(renderProps, state) => (
-          <span
-            {...renderProps}
-            data-state={
-              state.indeterminate
-                ? "indeterminate"
-                : state.checked
-                  ? "checked"
-                  : "unchecked"
-            }
-          />
-        )}
+        render={renderCheckbox}
         {...props}
       >
         <CheckboxPrimitive.Indicator

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 const { version } = JSON.parse(
   readFileSync(
     new URL("../../packages/core/package.json", import.meta.url),
-    "utf8"
+    "utf-8"
   )
 );
 
