@@ -30,7 +30,7 @@ export const getOrCreateClientId = (storageKey = "sync_client_id"): string => {
   }
 
   const storage = (globalThis as { localStorage?: StorageLike }).localStorage;
-  if (!storage) {
+  if (!storage || typeof storage.getItem !== "function") {
     const cachedClientId = fallbackClientIds.get(storageKey);
     if (cachedClientId) {
       return cachedClientId;
